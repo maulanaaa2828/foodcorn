@@ -1,0 +1,55 @@
+services:
+  # 1. Aplikasi Laravel (FoodCorn)
+  foodcorn-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: foodcorn-app
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "8001:80"
+      - "8082:8082"
+    volumes:
+      - ./laravel:/var/www/html
+    networks:
+      - foodcorn-network
+
+  # 2. Database MySQL
+  foodcorn-db:
+    image: mysql:8.0
+    container_name: foodcorn-db
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: db_foodcorn
+    volumes:
+      - foodcorn-dbdata:/var/lib/mysql
+    networks:
+      - foodcorn-network
+
+  # 3. phpMyAdmin (Pengelola Database Visual)
+  foodcorn-phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: foodcorn-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: foodcorn-db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    networks:
+      - foodcorn-network
+
+networks:
+  foodcorn-network:
+    driver: bridge
+
+volumes:
+  foodcorn-dbdata:
+    driver: local
